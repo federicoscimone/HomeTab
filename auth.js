@@ -8,6 +8,10 @@ import { passwordAloneAllowed } from '@/lib/auth/otp';
 import { verifyLoginCode } from '@/lib/services/otp';
 import { allowAttempt, clientIp } from '@/lib/rateLimit';
 import { isDemoMode } from '@/lib/demoAccounts';
+import {
+  OIDC_PROVIDER_ID, PASSWORD_LOGIN_DISABLED, oidcConfig, passwordLoginEnabled, resolveOidcUser,
+} from '@/lib/auth/oidc';
+import logger from '@/lib/logger';
 
 /** Errore che il login mostra come "troppi tentativi" invece che come credenziali sbagliate. */
 export const RATE_LIMITED = 'RateLimited';
@@ -16,6 +20,30 @@ export const RATE_LIMITED = 'RateLimited';
 async function signedIn(user) {
   await User.updateOne({ _id: user._id }, { lastLoginAt: new Date() });
   return { id: user._id.toString(), name: user.name, email: user.email, sv: user.sessionVersion ?? 0 };
+}
+
+/**
+ * Provider OpenID Connect generico (Authentik, Keycloak, …), presente solo se le variabili OIDC_*
+ * sono impostate (vedi lib/auth/oidc.js). Endpoint e chiavi arrivano dalla discovery dell'issuer;
+ * PKCE e state proteggono il ritorno dal provider da codici rubati o richieste forgiate.
+ */
+function oidcProvider() {
+  const config = oidcConfig();
+  if (!config) return null;
+  return {
+    id: OIDC_PROVIDER_ID,
+    name: config.name,
+    type: 'oauth',
+    wellKnown: config.wellKnown,
+    clientId: config.clientId,
+    clientSecret: config.clientSecret,
+    authorization: { params: { scope: 'openid profile email' } },
+    checks: ['pkce', 'state'],
+    idToken: true,
+    // I claim restano quelli del provider: l'associazione all'utente HomeTab avviene nel
+    // callback signIn, che può rifiutare l'accesso con un messaggio preciso.
+    profile: (profile) => ({ id: profile.sub, name: profile.name ?? profile.preferred_username, email: profile.email }),
+  };
 }
 
 export const authOptions = {
@@ -28,6 +56,7 @@ export const authOptions = {
     error: '/login',
   },
   providers: [
+    oidcProvider(),
     Credentials({
       name: 'Credentials',
       credentials: {
@@ -38,6 +67,9 @@ export const authOptions = {
         code: { label: 'Code', type: 'text' },
       },
       async authorize(credentials, req) {
+        // Controllo lato server, non solo il form nascosto: chiamare direttamente il login di
+        // NextAuth con email e password non deve funzionare quando la password è spenta.
+        if (!passwordLoginEnabled()) throw new Error(PASSWORD_LOGIN_DISABLED);
         await connectDB();
         const ip = clientIp(req?.headers);
 
@@ -64,8 +96,23 @@ export const authOptions = {
         return signedIn(user);
       },
     }),
-  ],
+  ].filter(Boolean),
   callbacks: {
+    async signIn({ user, account, profile }) {
+      if (account?.provider !== OIDC_PROVIDER_ID) return true;
+      // Associazione per email a un utente HomeTab esistente (regole in lib/auth/oidc.js).
+      await connectDB();
+      const result = await resolveOidcUser(profile, (email) => User.findOne({ email }));
+      if ('error' in result) {
+        // Senza l'email: chi legge i log sa perché, senza dati personali in più.
+        logger.warn('Accesso OIDC rifiutato', { reason: result.error });
+        return `/login?error=${result.error}`;
+      }
+      // Da qui il flusso è quello del login con password: il callback jwt riceve questo stesso
+      // oggetto e ne copia id e versione di sessione nel token.
+      Object.assign(user, await signedIn(result.user));
+      return true;
+    },
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;

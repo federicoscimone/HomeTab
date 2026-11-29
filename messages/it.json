@@ -284,7 +284,8 @@
     "telegramWebhookNeedsHttps": "Il webhook richiede un indirizzo pubblico HTTPS (APP_URL o NEXTAUTH_URL): in rete di casa usa il polling.",
     "telegramNotLinked": "Collega prima la tua chat Telegram dalla pagina Account.",
     "telegramTestBlocked": "Il bot @{bot} non può scriverti: apri il bot e premi Start, oppure usa «Collega di nuovo» nella pagina Account.",
-    "telegramTestFailed": "Messaggio non inviato: {reason}"
+    "telegramTestFailed": "Messaggio non inviato: {reason}",
+    "passwordLoginDisabled": "Il login con password è disattivato su questa installazione"
   },
   "auth": {
     "email": "Email",
@@ -309,7 +310,16 @@
       "verify": "Verifica",
       "back": "Torna indietro",
       "invalidCode": "Codice non valido o scaduto",
-      "tooMany": "Troppi tentativi: riprova tra qualche minuto"
+      "tooMany": "Troppi tentativi: riprova tra qualche minuto",
+      "oidc": "Entra con {provider}",
+      "or": "oppure",
+      "passwordDisabled": "L’accesso con password è disattivato: entra con {provider}.",
+      "oidcErrors": {
+        "OidcUnknownUser": "Il tuo account non è collegato a nessun utente di HomeTab. Chiedi a un amministratore di creare un utente con la tua email.",
+        "OidcDisabledUser": "Il tuo utente HomeTab è disattivato. Chiedi a un amministratore di riattivarlo.",
+        "OidcUnverifiedEmail": "Il provider di accesso non ha fornito un’email verificata, quindi non è possibile riconoscerti. Contatta l’amministratore.",
+        "generic": "Accesso con il provider non riuscito. Riprova; se il problema continua, contatta l’amministratore."
+      }
     },
     "forgot": {
       "subtitle": "Recupera la tua password",

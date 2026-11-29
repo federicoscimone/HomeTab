@@ -193,6 +193,11 @@ Everything is configured through environment variables, documented one by one in
 Email (for password reset) and Google Drive backup are optional: without them the app works
 normally. Google Drive setup: [docs/google-drive.md](docs/google-drive.md).
 
+Sign-in can be delegated to an OpenID Connect provider such as Authentik or Keycloak (single
+sign-on, with the provider's two-factor authentication): the provider's email is matched to an
+existing HomeTab user, roles stay in HomeTab, and password sign-in is turned off unless re-enabled
+for emergencies. Setup: [docs/sso.md](docs/sso.md).
+
 ## How it works
 
 ```mermaid
@@ -239,6 +244,9 @@ A few decisions worth a look in the code:
   `X-Forwarded-For` address written by the reverse proxy. Exposed directly to the internet,
   without a proxy in front, that header would come from the client: outside the home network,
   always publish HomeTab through a reverse proxy with HTTPS.
+- With OpenID Connect, only a **verified** email from the provider is matched to a HomeTab user
+  (unless the provider is explicitly declared trusted), and no user is ever created
+  automatically ([docs/sso.md](docs/sso.md)).
 - Passwords are hashed with bcrypt; reset links and one-time codes are stored only as hashes;
   AI keys and Google tokens are encrypted with AES-256-GCM. Pages are served with headers that
   forbid framing (clickjacking) and content sniffing.

@@ -15,6 +15,7 @@ import connectDB from '@/lib/mongodb';
 import User from '@/lib/models/User';
 import { isDemoMode } from '@/lib/demoAccounts';
 import { passwordAloneAllowed } from '@/lib/auth/otp';
+import { passwordLoginEnabled } from '@/lib/auth/oidc';
 import { issueChallenge } from '@/lib/services/otp';
 import { availableChannels, sendCode } from '@/lib/notify';
 import { allowAttempt, clientIp } from '@/lib/rateLimit';
@@ -26,6 +27,8 @@ export async function POST(req) {
   const t = await serverTranslator('errors');
   const fail = (key, status) => NextResponse.json({ error: t(key) }, { status });
   const ip = clientIp(req.headers);
+  // Con il login con password spento (OIDC) non si avvia nessun accesso con password.
+  if (!passwordLoginEnabled()) return fail('passwordLoginDisabled', 403);
 
   const { email, password } = (await req.json().catch(() => null)) ?? {};
   if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {

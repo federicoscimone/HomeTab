@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import connectDB from '@/lib/mongodb';
 import { isDemoMode } from '@/lib/demoAccounts';
+import { passwordLoginEnabled } from '@/lib/auth/oidc';
 import User from '@/lib/models/User';
 import PasswordResetToken from '@/lib/models/PasswordResetToken';
 import { hashToken } from '@/lib/utils/tokens';
@@ -38,6 +39,10 @@ export async function POST(req) {
     const t = await serverTranslator('errors');
     if (isDemoMode()) {
       return NextResponse.json({ error: t('demoResetDisabled') }, { status: 403 });
+    }
+    // Con il login con password spento una password reimpostata non servirebbe a entrare.
+    if (!passwordLoginEnabled()) {
+      return NextResponse.json({ error: t('passwordLoginDisabled') }, { status: 403 });
     }
 
     const { token, email, code, password } = (await req.json().catch(() => null)) ?? {};

@@ -6,6 +6,16 @@ All notable changes to HomeTab are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- Single sign-on with any OpenID Connect provider (Authentik, Keycloak, …), configured with the
+  `OIDC_*` environment variables: a "Sign in with …" button on the login page, PKCE and state,
+  discovery from the issuer. The provider's verified email is matched to an existing HomeTab user;
+  no user is created automatically, and unknown or deactivated users get a clear message. Roles
+  and session revocation stay in HomeTab. Guide: [docs/sso.md](docs/sso.md).
+- With OIDC configured, password sign-in (form, recovery and sign-in API) is turned off;
+  `PASSWORD_LOGIN_ENABLED=true` turns it back on for emergencies. Demo mode never uses OIDC.
+
 ## [1.3.0] - 2026-11-16
 
 ### Added

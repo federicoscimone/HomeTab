@@ -199,6 +199,11 @@ Tutto si configura con variabili d'ambiente, descritte una per una in
 senza, l'app funziona normalmente. Configurazione di Google Drive:
 [docs/google-drive.md](docs/google-drive.md).
 
+L'accesso si può affidare a un provider OpenID Connect come Authentik o Keycloak (accesso unico,
+con la verifica in due passaggi del provider): l'email del provider si associa a un utente HomeTab
+esistente, i ruoli restano in HomeTab e il login con password si spegne, salvo riattivarlo in
+emergenza. Configurazione: [docs/sso.md](docs/sso.md#accesso-unico-con-openid-connect).
+
 ## Come funziona
 
 ```mermaid
@@ -248,6 +253,9 @@ Alcune scelte che vale la pena guardare nel codice:
   dall'indirizzo che il reverse proxy scrive in `X-Forwarded-For`. Esposta direttamente su
   internet, senza un proxy davanti, quell'intestazione arriverebbe dal client: fuori dalla rete di
   casa pubblica HomeTab sempre attraverso un reverse proxy con HTTPS.
+- Con OpenID Connect si associa a un utente HomeTab solo un'email **verificata** dal provider
+  (salvo provider dichiarato fidato in modo esplicito), e nessun utente viene creato da solo
+  ([docs/sso.md](docs/sso.md#accesso-unico-con-openid-connect)).
 - Le password sono salvate con bcrypt; link di reset e codici monouso solo come hash; le chiavi
   dell'IA e i token di Google cifrati con AES-256-GCM. Le pagine escono con intestazioni che ne
   vietano l'inclusione in un iframe (clickjacking) e l'interpretazione di un tipo diverso.

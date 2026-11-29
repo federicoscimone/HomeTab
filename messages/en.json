@@ -284,7 +284,8 @@
     "telegramWebhookNeedsHttps": "The webhook needs a public HTTPS address (APP_URL or NEXTAUTH_URL): in a home network use polling.",
     "telegramNotLinked": "Link your Telegram chat from the Account page first.",
     "telegramTestBlocked": "The bot @{bot} can’t write to you: open the bot and press Start, or use “Link again” on the Account page.",
-    "telegramTestFailed": "Message not sent: {reason}"
+    "telegramTestFailed": "Message not sent: {reason}",
+    "passwordLoginDisabled": "Password sign-in is turned off on this installation"
   },
   "auth": {
     "email": "Email",
@@ -309,7 +310,16 @@
       "verify": "Verify",
       "back": "Go back",
       "invalidCode": "Invalid or expired code",
-      "tooMany": "Too many attempts: try again in a few minutes"
+      "tooMany": "Too many attempts: try again in a few minutes",
+      "oidc": "Sign in with {provider}",
+      "or": "or",
+      "passwordDisabled": "Password sign-in is turned off: sign in with {provider}.",
+      "oidcErrors": {
+        "OidcUnknownUser": "Your account is not linked to any HomeTab user. Ask an administrator to create a user with your email.",
+        "OidcDisabledUser": "Your HomeTab user is deactivated. Ask an administrator to reactivate it.",
+        "OidcUnverifiedEmail": "The sign-in provider did not supply a verified email, so you cannot be recognised. Contact the administrator.",
+        "generic": "Signing in with the provider failed. Try again; if the problem persists, contact the administrator."
+      }
     },
     "forgot": {
       "subtitle": "Recover your password",

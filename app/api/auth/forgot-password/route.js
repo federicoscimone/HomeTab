@@ -9,6 +9,7 @@
 import { NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import { isDemoMode } from '@/lib/demoAccounts';
+import { passwordLoginEnabled } from '@/lib/auth/oidc';
 import User from '@/lib/models/User';
 import PasswordResetToken from '@/lib/models/PasswordResetToken';
 import { generateToken, hashToken, tokenExpiry } from '@/lib/utils/tokens';
@@ -25,6 +26,9 @@ export async function POST(req) {
     // Risposta generica per non rivelare se l'email esiste o meno
     const genericOk = NextResponse.json({ message: (await serverTranslator('apiMessages'))('resetRequested') });
     if (isDemoMode()) return genericOk;
+    if (!passwordLoginEnabled()) {
+      return NextResponse.json({ error: (await serverTranslator('errors'))('passwordLoginDisabled') }, { status: 403 });
+    }
 
     const { email } = (await req.json().catch(() => null)) ?? {};
     if (typeof email !== 'string' || !email) {
